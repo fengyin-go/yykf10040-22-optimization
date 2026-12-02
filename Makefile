@@ -9,3 +9,9 @@ backend:
 
 frontend:
 	cd frontend && npm run dev
+
+test-backend:
+	cd backend && .venv/bin/python -m unittest discover -s tests -v
+
+verify-m7:
+	cd backend && .venv/bin/python scripts/verify_m7.py --base-url http://127.0.0.1:8000

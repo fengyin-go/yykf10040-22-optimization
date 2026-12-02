@@ -5,6 +5,8 @@
 """
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -12,7 +14,17 @@ from app.config import settings
 from app.routers import ROUTERS
 from app.store import store
 
-app = FastAPI(title="施工作业日志台", version="1.0.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # 启动时把已确认的材料进场记录同步为到货批次台账（含无批号旧登记的待核隔离键）。
+    from app.services.exit_receipt import exit_receipt_service
+
+    exit_receipt_service.sync_batches()
+    yield
+
+
+app = FastAPI(title="施工作业日志台", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
